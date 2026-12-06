@@ -1,0 +1,12 @@
+# Compiled Pawn binary
+*.amx
+
+# Log & crash report
+*.log
+log.txt
+crashinfo.txt
+
+# Binary server & plugin (cukup source code saja yang masuk Git)
+omp-server
+announce.exe
+qawno/inlcude
