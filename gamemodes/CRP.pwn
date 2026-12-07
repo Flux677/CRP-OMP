@@ -3,14 +3,15 @@
 #define MAX_PLAYERS 5
 #include <a_mysql>
 #include <samp_bcrypt>
+#include <crashdetect>
+#include <streamer>
 #include <YSI_Data\y_iterate>
 #include <easyDialog>
 #include <sscanf2>
 #include <Pawn.CMD>
-#include <streamer>
 
 main() {
-	printf("Gamemode Develompent.");
+	printf("Gamemode Development.");
 }
 
 #include "Resources\Handle"
@@ -69,8 +70,7 @@ public OnPlayerDisconnect(playerid, reason) {
 	return 1;
 }
 
-public OnPlayerSpawn(playerid)
-{
+public OnPlayerSpawn(playerid) {
     if (!PlayerData[playerid][pLogin])
     {
         KickPlayerDelayed(playerid);
@@ -81,18 +81,18 @@ public OnPlayerSpawn(playerid)
     SetPlayerVirtualWorld(playerid, PlayerData[playerid][pVirtualWorld]);
     SetPlayerScore(playerid, PlayerData[playerid][pLevel]);
     ResetPlayerMoney(playerid);
-    GivePlayerMoney(playerid, PlayerData[playerid][pMoney]);
-    SetPlayerHealth(playerid, PlayerData[playerid][pHealth]);
-    SetPlayerArmour(playerid, PlayerData[playerid][pArmour]);
+    GivePlayerMoneyEx(playerid, PlayerData[playerid][pMoney]);
+    SetPlayerHealthEx(playerid, PlayerData[playerid][pHealth]);
+    SetPlayerArmourEx(playerid, PlayerData[playerid][pArmour]);
     PlayerData[playerid][pSpawned] = true;
     return 1;
 }
 
-public OnPlayerDeath(playerid, killerid, WEAPON:reason)
-{
-    return 1;
+public OnPlayerDeath(playerid, killerid, WEAPON:reason) {
+	PlayerData[playerid][pHealth] = 100.0;
+	PlayerData[playerid][pArmour] = 0.0;
+	return 1;
 }
-
 
 public OnPlayerRequestSpawn(playerid) {
 	if (!PlayerData[playerid][pLogin])
@@ -100,8 +100,7 @@ public OnPlayerRequestSpawn(playerid) {
     return 1;
 }
 
-public OnPlayerText(playerid, text[])
-{
+public OnPlayerText(playerid, text[]) {
 	if(!PlayerData[playerid][pLogin] || !PlayerData[playerid][pSpawned])
 	{
 		Error(playerid, "You must be spawned or logged in to use chat.");
@@ -117,6 +116,25 @@ public OnPlayerText(playerid, text[])
 	return 0;
 }
 
+public OnPlayerClickMap(playerid, Float:fX, Float:fY, Float:fZ) {
+	if(!PlayerData[playerid][pLogin]) return 0;
+	if(!IsPlayerAdmin(playerid) && PlayerData[playerid][pAdmin] < ADMIN_MOD)
+	    return PermissionError(playerid);
+	new Float:x, Float:y, Float:z;
+	GetPlayerPos(playerid, x, y, z);
+	SetPlayerPos(playerid, x, y, z);
+	SendClientMessage(playerid, COLOR_YELLOW, "Berhasil berpindah lokasi.");
+	return 1;
+}
+
+public OnPlayerCommandReceived(playerid, cmd[], params[], flags) {
+	if(!PlayerData[playerid][pLogin] || !PlayerData[playerid][pSpawned])
+	{
+		Error(playerid, "Kamu harus login dan spawn terlebih dahulu untuk menggunakan command.");
+		return 0;
+	}
+	return 1;
+}
 
 public OnQueryError(errorid, const error[], const callback[], const query[], MySQL:handle)
 {

@@ -4,10 +4,10 @@
 #define SERVER_LANGUAGE "INDONESIA/ENGLISH"
 
 //MYSQL 
-#define MYSQL_HOST ""
-#define MYSQL_USER "localhost"
-#define MYSQL_PASS ""
-#define MYSQL_DB ""
+#define MYSQL_HOST "db.arqonara.com"
+#define MYSQL_USER "u9301_BvYbmpk0qx"
+#define MYSQL_PASS "KRI4UkdDlXjzq4cVAB@0j=0t"
+#define MYSQL_DB "s9301_crp"
 
 //
 /*#define MAX_HOUSES 50

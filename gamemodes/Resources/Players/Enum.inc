@@ -10,6 +10,7 @@ enum E_ACCOUNT_DATA
 	pID,
 	pUsername[MAX_PLAYER_NAME + 1],
 	pPassword[65],
+	pAdmin,
 	pIP[16], 
 	pSerial[40+1],
 	pLevel,
@@ -22,12 +23,28 @@ enum E_ACCOUNT_DATA
 	pVirtualWorld,
 	
 	pLoginTimer,
-	E_DIALOG_STATE:pDialogState,
 	pLoginAttempts,
-	bool:pSPY,
+	E_DIALOG_STATE:pDialogState,
+	bool:pAdminDuty,
+	//bool:pSPY,
 	bool:pSpawned,
 	bool:pLogin,
 	bool:pProcessing
 }
 new PlayerData[MAX_PLAYERS][E_ACCOUNT_DATA];
 new c_RaceCheck[MAX_PLAYERS];
+
+// ============================================================================
+// ADMIN RANKS & CONSTANTS
+// ============================================================================
+
+enum
+{
+	NONE_ADMIN,
+	ADMIN_HELPER,
+	ADMIN_MOD,
+    ADMIN_GENERAL,
+	ADMIN_SENIOR,
+	ADMIN_HEAD
+}
+#define MAX_ADMIN_LEVEL 5
