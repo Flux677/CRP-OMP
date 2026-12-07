@@ -4,7 +4,7 @@
 #define SERVER_LANGUAGE "INDONESIA/ENGLISH"
 
 //MYSQL 
-#define MYSQL_HOST ""
+#define MYSQL_HOST "root"
 #define MYSQL_USER ""
 #define MYSQL_PASS ""
 #define MYSQL_DB ""
