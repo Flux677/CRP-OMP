@@ -2,11 +2,10 @@
 // Command Admin
 // ============================================================================
 
+flags:aduty(ADMIN_HELPER)
 CMD:aduty(playerid, params[]) {
 	if(!PlayerData[playerid][pLogin]) return 0;
-	if(!IsPlayerAdmin(playerid) && PlayerData[playerid][pAdmin] < ADMIN_HELPER)
-	    return PermissionError(playerid);
-	
+
 	PlayerData[playerid][pAdminDuty] = !PlayerData[playerid][pAdminDuty];
 	if(PlayerData[playerid][pAdminDuty]) {
 		SetPlayerColor(playerid, COLOR_RED);
@@ -18,10 +17,9 @@ CMD:aduty(playerid, params[]) {
 	return 1;
 }
 
+flags:a(ADMIN_HELPER)
 CMD:a(playerid, params[]) {
 	if(!PlayerData[playerid][pLogin]) return 0;
-	if(!IsPlayerAdmin(playerid) && PlayerData[playerid][pAdmin] < ADMIN_HELPER)
-	    return PermissionError(playerid);
 	
 	if(isnull(params))
 	    return Usage(playerid, "/a [pesan]");
@@ -35,10 +33,9 @@ CMD:a(playerid, params[]) {
 	return 1;
 }
 
+flags:setadmin(ADMIN_HEAD)
 CMD:setadmin(playerid, params[]) {
 	if(!PlayerData[playerid][pLogin]) return 0;
-	if(!IsPlayerAdmin(playerid) && PlayerData[playerid][pAdmin] < ADMIN_HEAD)
-	    return PermissionError(playerid);
 	
 	new targetid, level;
 	if(sscanf(params, "ud", targetid, level))
@@ -65,10 +62,9 @@ CMD:setadmin(playerid, params[]) {
 	return 1;
 }
 
+flags:goto(ADMIN_MOD)
 CMD:goto(playerid, params[]) {
 	if(!PlayerData[playerid][pLogin]) return 0;
-	if(!IsPlayerAdmin(playerid) && PlayerData[playerid][pAdmin] < ADMIN_MOD)
-	    return PermissionError(playerid);
 	
 	new targetid;
 	if(sscanf(params, "u", targetid))
@@ -103,10 +99,9 @@ CMD:goto(playerid, params[]) {
 	return 1;
 }
 
+flags:gethere(ADMIN_MOD)
 CMD:gethere(playerid, params[]) {
 	if(!PlayerData[playerid][pLogin]) return 0;
-	if(!IsPlayerAdmin(playerid) && PlayerData[playerid][pAdmin] < ADMIN_MOD)
-	    return PermissionError(playerid);
 	
 	new targetid;
 	if(sscanf(params, "u", targetid))
@@ -217,4 +212,162 @@ CMD:givemoney(playerid, params[]) {
         printf("[ADMIN-TAKEMONEY] %s (%d) mengurangi %s dari %s (%d).", ReturnName(playerid), playerid, FormatMoney(absAmount), ReturnName(targetid), targetid);
     }
 	return 1;
+}
+
+flags:veh(ADMIN_HELPER)
+CMD:veh(playerid, params[]) {
+	new modelid, color1, color2;
+	if(isnull(params) || sscanf(params, "k<vehicle>I(1)I(1)", modelid, color1, color2))
+		return Usage(playerid, "/veh [id/nama kendaraan] <warna 1> <warna 2>");
+
+	if(modelid < 400 || modelid > 611)
+		return Error(playerid, "Model kendaraan tidak valid (400 - 611 atau nama kendaraan).");
+
+	new Float:pos[4],
+		interior = GetPlayerInterior(playerid),
+		vw = GetPlayerVirtualWorld(playerid);
+
+	GetPlayerPos(playerid, pos[0], pos[1], pos[2]);
+	GetPlayerFacingAngle(playerid, pos[3]);
+
+	new vehicleid = CreateVehicle(modelid, pos[0], pos[1], pos[2], pos[3], color1, color2, -1);
+	LinkVehicleToInterior(vehicleid, interior);
+	SetVehicleVirtualWorld(vehicleid, vw);
+
+	PutPlayerInVehicle(playerid, vehicleid, 0);
+	SetVehicleParamsEx(vehicleid, 1, 0, 0, 0, 0, 0, 0);
+
+	AdminCMD(playerid, "Kamu memunculkan %s (ID: %d | Warna: %d, %d).", GetVehicleModelName(modelid), vehicleid, color1, color2);
+	return 1;
+}
+
+flags:destroyveh(ADMIN_HELPER)
+CMD:destroyveh(playerid, params[]) {
+	if(!PlayerData[playerid][pLogin]) return 0;
+	new vehicleid;
+	if(!isnull(params)) {
+		if(sscanf(params, "d", vehicleid))
+			return Usage(playerid, "/destroyveh <vehicleid (opsional, kosongkan untuk hapus semua)>");
+
+		if(vehicleid < 1 || vehicleid >= MAX_VEHICLES || !IsValidVehicle(vehicleid))
+			return Error(playerid, "ID kendaraan tidak valid atau sudah tidak ada.");
+
+		DestroyVehicle(vehicleid);
+		AdminCMD(playerid, "Kamu telah menghancurkan kendaraan ID %d.", vehicleid);
+		return 1;
+	}
+
+	new count = 0;
+	for(new i = 1; i < MAX_VEHICLES; i++) {
+		if(IsValidVehicle(i)) {
+			DestroyVehicle(i);
+			count++;
+		}
+	}
+
+	if(count == 0)
+		return Error(playerid, "Tidak ada kendaraan aktif di server saat ini.");
+	SendStaffMessage(COLOR_RED, "%s (%d) telah menghancurkan semua kendaraan (%d unit).", ReturnName(playerid), playerid, count);
+	return 1;
+}
+
+
+//DOOR 
+flags:createdoor(ADMIN_SENIOR)
+CMD:createdoor(playerid, params[]) {
+	new name[49];
+	if(sscanf(params, "s[49]", name))
+	    return Usage(playerid, "/createdoor [Name]");
+		
+	new doorid = Iter_Free(Doors);
+	if(doorid == -1)
+	    return Error(playerid, "Kapasitas maksimal pintu sudah penuh");
+
+	GetPlayerPos(playerid, DoorData[doorid][dExtPos][0], DoorData[doorid][dExtPos][1], DoorData[doorid][dExtPos][2]);
+	GetPlayerFacingAngle(playerid, DoorData[doorid][dExtPos][3]);
+	DoorData[doorid][dExtInterior] = GetPlayerInterior(playerid);
+	DoorData[doorid][dExtVW] = GetPlayerVirtualWorld(playerid);
+	
+	format(DoorData[doorid][dName], 49, "%s", name);
+	DoorData[doorid][dSubLabel][0] = EOS;
+	format(DoorData[doorid][dColour], 10, "F1C40F");
+	DoorData[doorid][dPickupModel] = 19135;
+	DoorData[doorid][dLockedPickupModel] = 0;
+	DoorData[doorid][dMapIcon] = 0;
+	DoorData[doorid][dShowStatus] = 1;
+	DoorData[doorid][dLocked] = 0;
+	DoorData[doorid][dType] = DOOR_TYPE_PUBLIC;
+	DoorData[doorid][dFactionID] = 0;
+	DoorData[doorid][dAdminLevel] = 0;
+	DoorData[doorid][dAllowVehicle] = 0;
+	
+	DoorData[doorid][dIntPos][0] = 0.0;
+	DoorData[doorid][dIntPos][1] = 0.0;
+	DoorData[doorid][dIntPos][2] = 0.0;
+	DoorData[doorid][dIntPos][3] = 0.0;
+	DoorData[doorid][dIntInterior] = 0;
+	DoorData[doorid][dIntVW] = 0;
+	
+	new query[512];
+	mysql_format(c_SQL, query, sizeof(query),
+		"INSERT INTO `doors` (name, sub_label, color, pickup_model, locked_pickupmodel, map_icon, show_status, locked, type, faction_id, admin_level, allow_vehicle, ext_x, ext_y, ext_z, ext_a, ext_vw, ext_int) VALUES ('%e', '%e', '%e', '%d', '%d', 0, 1, 0, 0, 0, 0, 0, '%.4f', '%.4f', '%.4f', '%.4f', '%d', '%d')",
+		DoorData[doorid][dName], DoorData[doorid][dSubLabel], DoorData[doorid][dColour], DoorData[doorid][dPickupModel], DoorData[doorid][dLockedPickupModel],
+		DoorData[doorid][dExtPos][0], DoorData[doorid][dExtPos][1], DoorData[doorid][dExtPos][2], DoorData[doorid][dExtPos][3],
+		DoorData[doorid][dExtVW], DoorData[doorid][dExtInterior]
+	);
+	mysql_tquery(c_SQL, query, "OnDoorCreated", "dd", playerid, doorid);
+	return 1;
+}
+
+
+flags:editdoor(ADMIN_SENIOR)
+CMD:editdoor(playerid, params[]) {
+	new doorid = -1;
+	if(isnull(params)) {
+		new bool:is_exit;
+		doorid = GetNearestDoor(playerid, is_exit, 3.0);
+		if(doorid == -1)
+		    return Error(playerid, "Tidak ada pintu didekatmu. Gunakan /editdoor [doorid]");
+	} else {
+		if(sscanf(params, "d", doorid))
+		    return Usage(playerid, "/editdoor [doorid]"); //tanpa pakai doorid aja bisa kok.
+		
+		if(!Iter_Contains(Doors, doorid))
+		    return Error(playerid, "ID pintu tidak ditemukan");
+	}
+	PlayerData[playerid][pEditingDoor] = doorid;
+	ShowDoorEditMenu(playerid, doorid);
+	return 1;
+}
+
+flags:deletedoor(ADMIN_SENIOR)
+CMD:deletedoor(playerid, params[]) {
+	new doorid;
+	if(sscanf(params, "d", doorid))
+	    return Usage(playerid, "/deletedoor [doorid]");
+	if(!Iter_Contains(Doors, doorid))
+	    return Error(playerid, "ID pintu tidak ditemukan");
+		
+	DestroyDoorVisual(doorid);
+	new query[96];
+	mysql_format(c_SQL, query, sizeof(query), "DELETE FROM `doors` WHERE `id` = '%d' LIMIT 1", DoorData[doorid][dID]);
+	mysql_tquery(c_SQL, query);
+	Iter_Remove(Doors, doorid);
+	foreach(new i : Player) {
+		if(PlayerData[i][pEditingDoor] == doorid) {
+			PlayerData[i][pEditingDoor] = -1;
+			Dialog_Close(i);
+			Error(i, "Pintu yang sedang kamu edit/rubah telah di hapus oleh admin lain");
+		}
+	}
+	AdminCMD(playerid, "Pintu '%s' (ID : %d) berhasil dihapus.", DoorData[doorid][dName], doorid);
+	//Hapus memori lama
+	DoorData[doorid][dID] = 0;
+	DoorData[doorid][dName] = EOS;
+	DoorData[doorid][dSubLabel] = EOS;
+	DoorData[doorid][dIntPos][0] = 0.0;
+	DoorData[doorid][dIntPos][1] = 0.0;
+	DoorData[doorid][dIntPos][2] = 0.0;
+	DoorData[doorid][dIntPos][3] = 0.0;
+    return 1;
 }

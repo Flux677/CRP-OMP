@@ -123,3 +123,17 @@ CMD:pay(playerid, params[]) {
     SetPlayerChatBubble(playerid, bubble, COLOR_PURPLE, 15.0, 4000);
     return 1;
 }
+
+//DOORS 
+CMD:enter(playerid, params[]) {
+	if(!HandleDoorTransition(playerid))
+        return Error(playerid, "Kamu tidak didekat pintu apapun.");
+	return 1;
+}
+
+CMD:exit(playerid, params[]) {
+	if(!HandleDoorTransition(playerid))
+        return Error(playerid, "Kamu tidak didekat pintu apapun.");
+	return 1;
+}
+

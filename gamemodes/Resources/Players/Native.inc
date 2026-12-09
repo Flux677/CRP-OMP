@@ -23,6 +23,8 @@ stock ResetPlayerData(playerid) {
 	}
 	PlayerData[playerid][pDialogState] = DIALOG_NONE;
 	PlayerData[playerid][pLoginAttempts] = 0;
+	PlayerData[playerid][pEditingDoor] = -1;
+	PlayerData[playerid][pDoorCooldown] = 0;
 	PlayerData[playerid][pAdminDuty] = false;
 	//PlayerData[playerid][pSPY] = false;
 	PlayerData[playerid][pSpawned] = false;

@@ -20,6 +20,7 @@ public OnGameModeInit() {
 	if(DBConnect()) {
 		ServerInit();
 		SetTimer("OnAutoSaveAccounts", 300000, true);
+		LoadDoors();
 	} else 
 	{
 		printf("Server gagal berjalan!.");
@@ -148,6 +149,22 @@ public OnPlayerCommandReceived(playerid, cmd[], params[], flags) {
 	if(flags > 0 && PlayerData[playerid][pAdmin] < flags) {
 		PermissionError(playerid);
 		return 0;
+	}
+	return 1;
+}
+
+public OnPlayerKeyStateChange(playerid, KEY:newkeys, KEY:oldkeys) {
+	if(!PlayerData[playerid][pLogin] || !PlayerData[playerid][pSpawned])
+	    return 1;
+	new PLAYER_STATE:state1 = GetPlayerState(playerid);
+	if(state1 == PLAYER_STATE_ONFOOT) {
+		if((newkeys & KEY_SECONDARY_ATTACK) && !(oldkeys & KEY_SECONDARY_ATTACK)) {
+			HandleDoorTransition(playerid);
+		}
+	} else if(state1 == PLAYER_STATE_DRIVER) {
+		if((newkeys & KEY_CROUCH) && !(oldkeys & KEY_CROUCH)) {
+			HandleDoorTransition(playerid);
+		}
 	}
 	return 1;
 }

@@ -25,6 +25,8 @@ enum E_ACCOUNT_DATA
 	pLoginTimer,
 	pHashRace,
 	pLoginAttempts,
+	pEditingDoor,
+	pDoorCooldown,
 	E_DIALOG_STATE:pDialogState,
 	bool:pAdminDuty,
 	//bool:pSPY,
