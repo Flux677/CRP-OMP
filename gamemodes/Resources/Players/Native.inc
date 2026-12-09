@@ -200,7 +200,7 @@ stock GivePlayerArmourEx(playerid, Float:armour) {
 
 stock TakePlayerArmourEx(playerid, Float:armour) {
 	if(!IsPlayerConnected(playerid) || armour <= 0.0) return 0;
-	return SetPlayerHealthEx(playerid, PlayerData[playerid][pArmour] - armour);
+	return SetPlayerArmourEx(playerid, PlayerData[playerid][pArmour] - armour);
 }
 
 stock SetPlayerMoneyEx(playerid, amount) {
@@ -220,9 +220,14 @@ stock GivePlayerMoneyEx(playerid, amount) {
 	return SetPlayerMoneyEx(playerid, PlayerData[playerid][pMoney] + amount);
 }
 
+stock bool:HasPlayerMoney(playerid, amount) {
+	if (!IsPlayerConnected(playerid) || amount <= 0) return false;
+	return (PlayerData[playerid][pMoney] >= amount);
+}
+
 stock TakePlayerMoneyEx(playerid, amount) {
 	if (!IsPlayerConnected(playerid) || amount <= 0) return 0;
-	if(PlayerData[playerid][pMoney] < 0) return 0;
+	if(!HasPlayerMoney(playerid, amount)) return 0;
 	return SetPlayerMoneyEx(playerid, PlayerData[playerid][pMoney] - amount);
 }
 
@@ -236,11 +241,6 @@ stock ResetPlayerMoneyEx(playerid) {
 	PlayerData[playerid][pMoney] = 0;
 	ResetPlayerMoney(playerid);
 	return 1;
-}
-
-stock bool:HasPlayerMoney(playerid, amount) {
-	if (!IsPlayerConnected(playerid) || amount <= 0) return false;
-	return (PlayerData[playerid][pMoney] >= amount);
 }
 
 stock ProxDetector(Float: f_Radius, playerid, const string[], col1, col2, col3, col4, col5) 
@@ -285,9 +285,9 @@ stock GetAdminRankName(playerid) {
 	switch(PlayerData[playerid][pAdmin]) {
 		case ADMIN_HELPER: format(rank, sizeof(rank), "Helper");
 		case ADMIN_MOD: format(rank, sizeof(rank), "Moderator");
-		case ADMIN_GENERAL: format(rank, sizeof(rank), "General Admin");
+		case ADMIN_GENERAL: format(rank, sizeof(rank), "Admin");
 		case ADMIN_SENIOR: format(rank, sizeof(rank), "Senior Admin");
-		case ADMIN_HEAD: format(rank, sizeof(rank), "Head Admin");
+		case ADMIN_HEAD: format(rank, sizeof(rank), "Management");
 		default: format(rank, sizeof(rank), "Player");
 	}
 	return rank;

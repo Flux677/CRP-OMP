@@ -165,3 +165,25 @@ stock ClearAllChat(playerid)
 	    SendClientMessage(playerid, -1, " ");
 	}
 }
+
+stock FormatMoney(amount) {
+    new
+        str[24],
+        bool:isNegative = false;
+    if (amount < 0)
+    {
+        isNegative = true;
+        amount = -amount;
+    }
+    format(str, sizeof(str), "%d", amount);
+    for (new i = strlen(str) - 3; i > 0; i -= 3)
+    {
+        strins(str, ",", i);
+    }
+    strins(str, "$", 0);
+    if (isNegative)
+    {
+        strins(str, "-", 0);
+    }
+    return str;
+}

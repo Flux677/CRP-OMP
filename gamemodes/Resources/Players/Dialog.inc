@@ -13,6 +13,7 @@ Dialog:DialogRegister(playerid, response, listitem, inputtext[]) {
 		return 1;
 	}
 	PlayerData[playerid][pProcessing] = true;
+	PlayerData[playerid][pHashRace] = c_RaceCheck[playerid];
 	bcrypt_hash(playerid, "OnPasswordHashed", inputtext, 12);
 	return 1;
 }
@@ -28,6 +29,7 @@ Dialog:DialogLogin(playerid, response, listitem, inputtext[]) {
         return 1;
     }
     PlayerData[playerid][pProcessing] = true;
+	PlayerData[playerid][pHashRace] = c_RaceCheck[playerid];
     bcrypt_verify(playerid, "OnPasswordVerified", inputtext, PlayerData[playerid][pPassword]);
     return 1;
 }

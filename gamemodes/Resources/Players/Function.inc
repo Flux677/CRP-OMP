@@ -30,8 +30,10 @@ Function:OnLoginTimeout(playerid) {
 }
 
 Function:OnPasswordHashed(playerid) {
-	if(!IsPlayerConnected(playerid) || !PlayerData[playerid][pProcessing] || PlayerData[playerid][pDialogState] != DIALOG_REGISTER) {
-	    PlayerData[playerid][pProcessing] = false;
+    if(!IsPlayerConnected(playerid) || PlayerData[playerid][pHashRace] != c_RaceCheck[playerid])
+        return 0;
+    if(!PlayerData[playerid][pProcessing] || PlayerData[playerid][pDialogState] != DIALOG_REGISTER) {
+		PlayerData[playerid][pProcessing] = false;
 		return 0;
 	}
 	bcrypt_get_hash(PlayerData[playerid][pPassword], 65);
@@ -57,10 +59,12 @@ Function:OnPasswordHashed(playerid) {
 }
 
 Function:OnPasswordVerified(playerid, bool:success) {
-	if(!IsPlayerConnected(playerid) || !PlayerData[playerid][pProcessing] || PlayerData[playerid][pDialogState] != DIALOG_LOGIN) {
-        PlayerData[playerid][pProcessing] = false;
+	if(!IsPlayerConnected(playerid) || PlayerData[playerid][pHashRace] != c_RaceCheck[playerid])
         return 0;
-    }
+    if(!PlayerData[playerid][pProcessing] || PlayerData[playerid][pDialogState] != DIALOG_LOGIN) {
+		PlayerData[playerid][pProcessing] = false;
+		return 0;
+	}
     PlayerData[playerid][pProcessing] = false;
 	if(!success) {
         PlayerData[playerid][pLoginAttempts]++;
@@ -93,11 +97,12 @@ Function:OnPasswordVerified(playerid, bool:success) {
 }
 
 Function:OnAccountRegistered(playerid, race_check) {
-	PlayerData[playerid][pProcessing] = false;
-	if(!IsPlayerConnected(playerid) || race_check != c_RaceCheck[playerid]) return 0;
-	
-	PlayerData[playerid][pID] = cache_insert_id();
-	if (PlayerData[playerid][pLoginTimer] > 0)
+    if (!IsPlayerConnected(playerid) || race_check != c_RaceCheck[playerid])
+        return 0;
+
+    PlayerData[playerid][pProcessing] = false;
+    PlayerData[playerid][pID] = cache_insert_id();
+    if (PlayerData[playerid][pLoginTimer] > 0)
     {
         KillTimer(PlayerData[playerid][pLoginTimer]);
         PlayerData[playerid][pLoginTimer] = -1;
@@ -106,7 +111,7 @@ Function:OnAccountRegistered(playerid, race_check) {
     PlayerData[playerid][pLogin] = true;
     SendClientMessage(playerid, COLOR_GREEN, "Akun berhasil didaftarkan! Selamat datang di Century Roleplay.");
     SpawnPlayerAccount(playerid);
-	return 1;
+    return 1;
 }
 
 Function:OnAutoSaveAccounts()

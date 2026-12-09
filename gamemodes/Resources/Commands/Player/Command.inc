@@ -1,8 +1,12 @@
 CMD:stats(playerid, params[]) {
-	new stats[512];
-	format(stats, sizeof(stats), "ID: %d\nName: %s\nMoney: %d\nLevel: %d\nSkin: %d\nInterior: %d\nVW: %d",
-	    playerid, PlayerData[playerid][pUsername], PlayerData[playerid][pMoney], PlayerData[playerid][pLevel], PlayerData[playerid][pSkin], GetPlayerInterior(playerid), GetPlayerVirtualWorld(playerid));
-	Dialog_Show(playerid, DialogStats, DIALOG_STYLE_MSGBOX, "Stats", stats, "Tutup", "");
+	ShowPlayerStats(playerid, playerid);
+	return 1;
+}
+
+alias:money("cash")
+CMD:money(playerid, params[]) {
+	#pragma unused params
+	Info(playerid, "Uang tunai kamu saat ini berjumlah " GREEN_E "%s" WHITE_E ".", FormatMoney(GetPlayerMoneyEx(playerid)));
 	return 1;
 }
 
@@ -94,4 +98,28 @@ CMD:b(playerid, params[]) {
 	}
 	printf("[OOC] %s(%d) : %s", PlayerData[playerid][pUsername], playerid, params);
 	return 1;
+}
+
+CMD:pay(playerid, params[]) {
+    new targetid = INVALID_PLAYER_ID, amount;
+    if(isnull(params) || sscanf(params, "ud", targetid, amount))
+        return Usage(playerid, "/pay [nama/playerid] [jumlah]");
+
+    if(!CheckTarget(playerid, targetid, 4.0))
+        return true;
+
+    if(amount < 500 || amount > 10000)
+        return Error(playerid, "Jumlah uang tunai harus antara $500 hingga $10,000.");
+
+    if(!HasPlayerMoney(playerid, amount))
+        return Error(playerid, "Uang tunai kamu tidak mencukupi.");
+
+    TakePlayerMoneyEx(playerid, amount);
+    GivePlayerMoneyEx(targetid, amount);
+    SendClientMessageEx(playerid, COLOR_GREEN, "Kamu mengirim uang sejumlah %s kepada %s.", FormatMoney(amount), ReturnName(targetid));
+    SendClientMessageEx(targetid, COLOR_GREEN, "Kamu telah menerima uang sejumlah %s dari %s.", FormatMoney(amount), ReturnName(playerid));
+    new bubble[96];
+    format(bubble, sizeof(bubble), "* menyerahkan sejumlah uang kepada %s *", ReturnName(targetid));
+    SetPlayerChatBubble(playerid, bubble, COLOR_PURPLE, 15.0, 4000);
+    return 1;
 }

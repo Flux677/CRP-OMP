@@ -23,6 +23,7 @@ enum E_ACCOUNT_DATA
 	pVirtualWorld,
 	
 	pLoginTimer,
+	pHashRace,
 	pLoginAttempts,
 	E_DIALOG_STATE:pDialogState,
 	bool:pAdminDuty,

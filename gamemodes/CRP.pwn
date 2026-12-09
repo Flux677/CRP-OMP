@@ -3,12 +3,12 @@
 #define MAX_PLAYERS 5
 #include <a_mysql>
 #include <samp_bcrypt>
-#include <crashdetect>
 #include <streamer>
-#include <YSI_Data\y_iterate>
+#include <foreach>
 #include <easyDialog>
 #include <sscanf2>
 #include <Pawn.CMD>
+#include <crashdetect>
 
 main() {
 	printf("Gamemode Development.");
@@ -47,6 +47,7 @@ public OnPlayerConnect(playerid) {
 	if(IsPlayerNPC(playerid)) return 1;
 	ResetPlayerData(playerid);
 	c_RaceCheck[playerid]++;
+	PlayerData[playerid][pHashRace] = 0;
 	GetPlayerName(playerid, PlayerData[playerid][pUsername], MAX_PLAYER_NAME + 1);
 	TogglePlayerSpectating(playerid, true);
 	if(!IsValidRoleplayName(PlayerData[playerid][pUsername])) {
@@ -81,7 +82,7 @@ public OnPlayerSpawn(playerid) {
     SetPlayerVirtualWorld(playerid, PlayerData[playerid][pVirtualWorld]);
     SetPlayerScore(playerid, PlayerData[playerid][pLevel]);
     ResetPlayerMoney(playerid);
-    GivePlayerMoneyEx(playerid, PlayerData[playerid][pMoney]);
+    SetPlayerMoneyEx(playerid, PlayerData[playerid][pMoney]);
     SetPlayerHealthEx(playerid, PlayerData[playerid][pHealth]);
     SetPlayerArmourEx(playerid, PlayerData[playerid][pArmour]);
     PlayerData[playerid][pSpawned] = true;
@@ -95,7 +96,7 @@ public OnPlayerDeath(playerid, killerid, WEAPON:reason) {
 }
 
 public OnPlayerRequestSpawn(playerid) {
-	if (!PlayerData[playerid][pLogin])
+	if (!PlayerData[playerid][pLogin] || !PlayerData[playerid][pSpawned])
         return 0;
     return 1;
 }
@@ -120,17 +121,32 @@ public OnPlayerClickMap(playerid, Float:fX, Float:fY, Float:fZ) {
 	if(!PlayerData[playerid][pLogin]) return 0;
 	if(!IsPlayerAdmin(playerid) && PlayerData[playerid][pAdmin] < ADMIN_MOD)
 	    return PermissionError(playerid);
-	new Float:x, Float:y, Float:z;
-	GetPlayerPos(playerid, x, y, z);
-	SetPlayerPos(playerid, x, y, z);
-	SendClientMessage(playerid, COLOR_YELLOW, "Berhasil berpindah lokasi.");
+		
+	if(IsPlayerInAnyVehicle(playerid) && GetPlayerState(playerid) == PLAYER_STATE_DRIVER) {
+		new vehicleid = GetPlayerVehicleID(playerid);
+		SetVehiclePos(vehicleid, fX, fY, fZ + 1.0);
+		LinkVehicleToInterior(vehicleid, 0);
+		SetVehicleVirtualWorld(vehicleid, 0);
+	} else {
+		SetPlayerPosFindZ(playerid, fX, fY, fZ);
+	}
+	SetPlayerInterior(playerid, 0);
+	SetPlayerVirtualWorld(playerid, 0);
+	PlayerData[playerid][pInterior] = 0;
+	PlayerData[playerid][pVirtualWorld] = 0;
+	SendClientMessage(playerid, COLOR_YELLOW, "Berhasil berpindah ke lokasi waypoint.");
 	return 1;
 }
 
 public OnPlayerCommandReceived(playerid, cmd[], params[], flags) {
-	if(!PlayerData[playerid][pLogin] || !PlayerData[playerid][pSpawned])
-	{
-		Error(playerid, "Kamu harus login dan spawn terlebih dahulu untuk menggunakan command.");
+	if(!IsPlayerConnected(playerid) || IsPlayerNPC(playerid))
+		return 0;
+	if(!PlayerData[playerid][pLogin] || !PlayerData[playerid][pSpawned]) {
+		Error(playerid, "Kamu harus login dan spawn terlebih dahulu.");
+		return 0;
+	}
+	if(flags > 0 && PlayerData[playerid][pAdmin] < flags) {
+		PermissionError(playerid);
 		return 0;
 	}
 	return 1;
